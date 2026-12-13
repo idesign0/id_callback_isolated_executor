@@ -43,7 +43,7 @@ public:
     }
     reentrant_parallelism_ = static_cast<size_t>(reentrant_parallelism_param);
     yield_before_execute_ = declare_parameter("yield_before_execute", false);
-    auto timeout_ns = declare_parameter("next_exec_timeout_ns", -1L);
+    auto timeout_ns = declare_parameter("next_exec_timeout_ns", static_cast<int64_t>(-1));
     next_exec_timeout_ = std::chrono::nanoseconds(timeout_ns);
   }
 
@@ -189,7 +189,7 @@ void ComponentManagerCallbackIsolated::add_node_to_executor(uint64_t node_id) {
 
       executor_wrapper.thread =
           std::thread([&executor_wrapper, group_id, this]() {
-            auto tid = syscall(SYS_gettid);
+            auto tid = cie_thread_configurator::get_thread_id();
 
             {
               std::lock_guard<std::mutex> lock(this->client_publisher_mutex_);

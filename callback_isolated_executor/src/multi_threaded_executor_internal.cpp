@@ -1,4 +1,5 @@
 #include <sys/syscall.h>
+#include "cie_thread_configurator/cie_thread_configurator.hpp"
 
 #include "callback_isolated_executor/multi_threaded_executor_internal.hpp"
 
@@ -21,7 +22,7 @@ void MultiThreadedExecutorInternal::pre_spin() {
 }
 
 void MultiThreadedExecutorInternal::run() {
-  auto tid = static_cast<pid_t>(syscall(SYS_gettid));
+  auto tid = cie_thread_configurator::get_thread_id();
   bool will_notify = false;
 
   {

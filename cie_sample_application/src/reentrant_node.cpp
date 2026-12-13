@@ -1,4 +1,5 @@
 #include <sys/syscall.h>
+#include "cie_thread_configurator/cie_thread_configurator.hpp"
 #include <thread>
 #include <utility>
 
@@ -22,13 +23,13 @@ ReentrantNode::ReentrantNode(const rclcpp::NodeOptions &options)
 }
 
 void ReentrantNode::timer_callback_1() {
-  long tid = syscall(SYS_gettid);
+  long tid = cie_thread_configurator::get_thread_id();
   RCLCPP_INFO(this->get_logger(), "Timer1 (T=100ms) (tid=%ld)", tid);
 }
 
 void ReentrantNode::timer_callback_2() {
   std::this_thread::sleep_for(900ms);
-  long tid = syscall(SYS_gettid);
+  long tid = cie_thread_configurator::get_thread_id();
   RCLCPP_INFO(this->get_logger(), "Timer2 (T=1000ms) (tid=%ld)", tid);
 }
 

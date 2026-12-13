@@ -32,7 +32,7 @@ int main(int argc, char *argv[]) {
   exec->add_node(node);
 
   auto config_publisher = cie_thread_configurator::create_client_publisher();
-  auto tid = syscall(SYS_gettid);
+  auto tid = cie_thread_configurator::get_thread_id();
 
   // dirty
   for (int i = 0; i < 10; i++) {

@@ -44,7 +44,7 @@ SampleNode::~SampleNode() {
 }
 
 void SampleNode::timer_callback() {
-  long tid = syscall(SYS_gettid);
+  long tid = cie_thread_configurator::get_thread_id();
   auto message = std_msgs::msg::Int32();
   message.data = count_++;
   RCLCPP_INFO(this->get_logger(),
@@ -54,7 +54,7 @@ void SampleNode::timer_callback() {
 }
 
 void SampleNode::timer_callback2() {
-  long tid = syscall(SYS_gettid);
+  long tid = cie_thread_configurator::get_thread_id();
   auto message = std_msgs::msg::Int32();
   message.data = count2_++;
   RCLCPP_INFO(this->get_logger(),
@@ -65,14 +65,14 @@ void SampleNode::timer_callback2() {
 
 void SampleNode::subscription_callback(
     const std_msgs::msg::Int32::SharedPtr msg) {
-  long tid = syscall(SYS_gettid);
+  long tid = cie_thread_configurator::get_thread_id();
   RCLCPP_INFO(this->get_logger(),
               "I heard message ID (subscription_callback tid=%ld): '%d'", tid,
               msg->data);
 }
 
 void SampleNode::non_ros_thread_func(int value) {
-  long tid = syscall(SYS_gettid);
+  long tid = cie_thread_configurator::get_thread_id();
   for (int i = 0; i < 5; ++i) {
     std::this_thread::sleep_for(2s);
     RCLCPP_INFO(this->get_logger(), "Test thread running (tid=%ld), value: %d",

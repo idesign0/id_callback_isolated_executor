@@ -35,7 +35,7 @@ target_link_libraries(sample_node_main sample_node)
 ament_target_dependencies(sample_node_main rclcpp callback_isolated_executor)
 
 add_library(reentrant_node SHARED src/reentrant_node.cpp)
-ament_target_dependencies(reentrant_node rclcpp rclcpp_components std_msgs)
+ament_target_dependencies(reentrant_node rclcpp rclcpp_components std_msgs cie_thread_configurator)
 rclcpp_components_register_nodes(reentrant_node "ReentrantNode")
 
 add_executable(reentrant_node_main src/reentrant_node_main.cpp)

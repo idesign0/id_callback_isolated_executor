@@ -83,7 +83,7 @@ void CallbackIsolatedExecutor::spin_mutually_exclusive_callback_group(
   executor->add_callback_group(group, node);
   auto callback_group_id =
       cie_thread_configurator::create_callback_group_id(group, node);
-  auto tid = static_cast<pid_t>(syscall(SYS_gettid));
+  auto tid = cie_thread_configurator::get_thread_id();
 
   {
     std::lock_guard<std::mutex> lock{client_publisher_mutex_};

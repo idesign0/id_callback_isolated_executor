@@ -5,12 +5,30 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <cstdint>
 #include <sys/syscall.h>
+#ifdef __APPLE__
+#include <pthread.h>
+#else
+#include <unistd.h>
+#endif
 
 #include "cie_config_msgs/msg/callback_group_info.hpp"
 #include "cie_config_msgs/msg/non_ros_thread_info.hpp"
 
 namespace cie_thread_configurator {
+
+// The kernel ID of the calling thread: gettid() on Linux. macOS has no SYS_gettid; its
+// system-wide unique thread ID comes from pthread_threadid_np().
+inline int64_t get_thread_id() {
+#ifdef __APPLE__
+  uint64_t tid = 0;
+  pthread_threadid_np(nullptr, &tid);
+  return static_cast<int64_t>(tid);
+#else
+  return static_cast<int64_t>(syscall(SYS_gettid));
+#endif
+}
 
 std::string create_callback_group_id(rclcpp::CallbackGroup::SharedPtr group,
                                      rclcpp::Node::SharedPtr node);
@@ -59,7 +77,7 @@ std::thread spawn_non_ros2_thread(const char *thread_name, F &&f,
         node->create_publisher<cie_config_msgs::msg::NonRosThreadInfo>(
             "/cie_thread_configurator/non_ros_thread_info",
             rclcpp::QoS(5000).reliable());
-    auto tid = static_cast<pid_t>(syscall(SYS_gettid));
+    auto tid = get_thread_id();
 
     // Wait for subscriber to connect before publishing (timeout: 1 second)
     constexpr int max_subscriber_wait_iterations = 100; // 100 * 10ms = 1 second

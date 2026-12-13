@@ -7,7 +7,6 @@
 #include <unordered_set>
 #include <vector>
 
-#include <error.h>
 #include <sys/resource.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -18,7 +17,9 @@
 #include "yaml-cpp/yaml.h"
 
 #include "cie_thread_configurator/cie_thread_configurator.hpp"
+#ifdef __linux__
 #include "cie_thread_configurator/sched_deadline.hpp"
+#endif
 #include "cie_thread_configurator/thread_configurator_node.hpp"
 
 namespace {
@@ -300,6 +301,18 @@ bool ThreadConfiguratorNode::set_affinity_by_cgroup(
 }
 
 bool ThreadConfiguratorNode::issue_syscalls(const ThreadConfig &config) {
+#ifndef __linux__
+  // Scheduling policies (SCHED_FIFO/RR/DEADLINE/BATCH/IDLE), per-thread nice values and CPU
+  // affinity are Linux kernel interfaces with no equivalent elsewhere (macOS has no
+  // sched_setscheduler for arbitrary threads and no hard affinity). Accept the configuration
+  // so the rest of the tooling runs, but apply nothing.
+  RCLCPP_WARN_ONCE(this->get_logger(),
+                   "Thread scheduling and affinity are only applied on Linux; "
+                   "ignoring the configuration on this platform.");
+  RCLCPP_INFO(this->get_logger(), "Not applying %s to %s (tid=%ld): unsupported platform",
+              config.policy.c_str(), config.thread_str.c_str(), static_cast<long>(config.thread_id));
+  return true;
+#else
   if (config.policy == "SCHED_OTHER" || config.policy == "SCHED_BATCH" ||
       config.policy == "SCHED_IDLE") {
     struct sched_param param;
@@ -400,6 +413,7 @@ bool ThreadConfiguratorNode::issue_syscalls(const ThreadConfig &config) {
   }
 
   return true;
+#endif
 }
 
 void ThreadConfiguratorNode::callback_group_callback(
